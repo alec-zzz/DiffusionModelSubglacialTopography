@@ -1,0 +1,128 @@
+# =============================================================================
+# tests/synthetic_config.yaml  --  TEST FIXTURE: same keys as config.yaml, tiny numbers
+# -----------------------------------------------------------------------------
+# Used only by the tests (test_pipeline.py, test_tools.py, test_data_io.py).
+# With `demo: true`, stage 1 builds a SYNTHETIC 96 x 96 km region
+# (bedml/demo_data.py) instead of reading BedMachine/Bedmap3, so the real stages
+# can be checked in seconds (no leakage, hidden radar stays hidden, dry runs).
+# Tests point every output path into a temporary folder.
+# =============================================================================
+
+project_name: peninsula-bed-ml-demo
+demo: true                           # stage 1 builds synthetic data instead of reading files
+zenodo_record: null                  # the demo downloads nothing (same keys as config.yaml)
+
+paths:
+  course_dir: null                   # unused by the demo; kept so both configs have the same keys
+  bedmachine: null                   # demo makes synthetic data instead
+  radar: null
+  lab1_meridian: null                # no Lab 1 file for the synthetic region
+  interim_dir: demo_output/data/interim
+  patches_dir: demo_output/data/patches
+  sgs_dir: demo_output/data/sgs
+  results_dir: demo_output/results
+  logs_dir: logs                     # a log file per terminal run (runlog.py)
+
+radar_grid: {xmin: -3333250, xmax: 3333250, ymin: -3333250, ymax: 3333250, res: 500}
+radar_orientation: flipud
+radar_shift: [0, 0]                  # unused by the synthetic demo (see config.yaml, D18)
+
+region:
+  name: demo_region
+  lat_min: -75.0
+  lon_min: -80.0
+  lon_max: -54.0
+  # Synthetic region spans x -2,200,250..-2,104,250 and y 880,250..976,250.
+  # The right-hand third (32 km) is held out for testing.
+  test_box: {xmin: -2136250, xmax: -2104250, ymin: 880250, ymax: 976250}
+  val_box: null
+  lab1_box: null                     # no Lab 1 box in the synthetic region
+
+diagnostics:
+  alignment_boxes: null              # demo has no raw radar file: the alignment check is skipped
+
+patches:
+  size: 32
+  stride: 16
+  min_land_ice_frac: 0.90
+  min_radar_frac: 0.02
+  ice_free_frac: 0.50
+  buffer_px: 16
+  test_holdout: half
+  min_cond_points: 10
+
+geostats:
+  engine: fast
+  variogram_model: exponential
+  maxlag: 40000
+  n_lags: 25
+  max_points_for_variogram: 3000
+  k_neighbors: 16
+  search_radius: 25000
+  n_realizations_train: 4
+  n_realizations_eval: 16
+  n_jobs: -1
+  chunk_size: 10                     # tiny chunks so the demo shows progress
+
+diffusion:
+  base_channels: 32
+  timesteps: 100
+  schedule: cosine                   # noise schedule: "cosine" or "linear" (original)
+  prediction: eps                    # network predicts the noise ("eps", standard) or clean bed ("x0")
+  epochs: 60
+  n_realizations_per_patch: 4        # all 4 demo SGS realizations
+  batch_size: 32
+  lr: 0.0005
+  lr_schedule: cosine                # 'cosine' (warm-up, then decay) or 'constant' (D24)
+  lr_warmup_steps: 20                 # linear warm-up from ~0 to lr
+  lr_min_frac: 0.1                   # lr at the last step = 0.1 x lr
+  ema_decay: 0.999
+  grad_clip: 1.0
+  best_by: val_loss                  # the demo has no val box -> train loss is used (logged)
+  overfit_n: 0
+  overfit_epochs: 200
+  overfit_steps_per_epoch: 10        # random batches per overfit epoch (10 patches fill < 2 batches)
+  n_realizations: 16
+  enforce_observations: true
+  # M5 sampling (stage 6). sample_steps = timesteps -> full DDPM; fewer -> DDIM (D25).
+  sample_steps: 50                  # steps used by the sample stage (--sample-steps overrides)
+  ddim_eta: 1.0                      # DDIM randomness: 1.0 keeps DDPM-like ensemble spread, 0 = deterministic
+  sample_batch_patches: 4            # patches per GPU batch (x n_realizations images each)
+  sample_chunk_size: 8              # patches per saved chunk (multiple of sample_batch_patches)
+  compare_steps: [100, 50, 20, 10]   # steps settings compared on the val split (notebook 06)
+  seed: 42
+
+# -----------------------------------------------------------------------------
+# TIMING COMPARISON  (M5: timing.py, scripts/compare_timing.py; D26)
+# -----------------------------------------------------------------------------
+timing:
+  n_jobs: -1                         # SGS uses ALL CPU cores while timing (the Mac is left idle)
+  gstatsim_patches: 4               # gstatsim is timed on this many patches, scaled to the box ("scaled")
+  diffusion_full_steps_patches: 4   # full-DDPM (steps = timesteps) timed on this many patches, scaled
+  steps: [100, 50, 20]            # diffusion settings timed (sample_steps is added automatically)
+
+evaluation:
+  interval: [5, 95]
+  bootstrap_n: 1000
+  bootstrap_seed: 0
+  ci: 95
+  distance_bins_km: [0, 4, 8, 16]
+  closeness_margin: 0.10             # pre-registered (D27)
+  closeness_gap: 0.05
+
+figures:
+  poster_dpi: 300
+  patch_index: null
+  z_exaggeration: 5.0
+  final:                             # poster_final/ set (pipeline.poster_final, notebook 07)
+    z_exaggeration: 2.0              # lower than the M6 figures: the chosen patch is ~3 km tall over 16 km
+    camera_elevation: 32             # degrees above the horizon (3D still + video)
+    camera_azimuth: 30
+    region_label: "the demo test box (synthetic data)"
+  video:
+    n_realizations: 24
+    seconds: 6                       # demo: short video
+    fps: 15
+    width: 1280
+    height: 720
+    orbit_degrees: 30

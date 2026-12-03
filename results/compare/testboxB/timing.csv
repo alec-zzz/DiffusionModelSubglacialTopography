@@ -1,0 +1,4 @@
+method,device,workers,cpu_cores_on_mac,n_patches_box,n_patches_timed,realizations_per_patch,patches_per_round,setup_seconds,compute_seconds_timed,total_seconds,sec_per_realization,scaled,engine,steps,matches_saved,training_seconds,speedup_vs_gstatsim,breakeven_realizations_vs_gstatsim,speedup_vs_fast,breakeven_realizations_vs_fast
+SGS (gstatsim),CPU,8,8,162,24,50,8,0.0008169158827513456,846.0672421248164,5922.471511789598,0.7311693224431602,True,gstatsim,,,,,,,
+SGS (fast),CPU,8,8,162,162,50,8,0.001375833060592413,131.6227538329549,131.6241296660155,0.01624989255135994,False,fast,,,,,,,
+Diffusion (100 steps),MPS:0,1,8,162,162,50,8,0.10854937508702278,1360.4653988338541,1360.5739482089411,0.1679720923714742,False,DDIM,100.0,,8846.353833436966,4.352921441415173,15707.38164374666,0.09674162131303884,inf

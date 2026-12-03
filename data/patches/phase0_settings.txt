@@ -1,0 +1,4 @@
+radar orientation: flipud (Lab 1 cell 19)
+peninsula: lat >= -75.0, -80.0 <= lon <= -54.0
+box: x -3282250..-1325750, y 284750..1959250
+min land/ice fraction 0.9, radar threshold 0.02

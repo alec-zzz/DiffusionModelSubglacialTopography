@@ -1,0 +1,39 @@
+# Figures
+
+All figures come from the full run (test box B, southern Palmer Land; 159 test patches; diffusion at 100 sampling steps).
+Scores always use radar hidden from both methods. Colour = bed elevation (m) unless stated.
+
+## realizations/: multiple equally likely beds (uncertainty)
+
+Made by `python scripts/make_realization_figures.py` from the bundled `sample_data/` (the full run's 50-member ensembles).
+
+| File | What it shows |
+|---|---|
+| [realizations/realizations_patch152.png](realizations/realizations_patch152.png) | Test patch #152 (the poster patch): ice surface, radar the methods saw (hidden radar in red), BedMachine for reference; then 8 SGS and 8 diffusion realizations, and the mean and standard deviation of all 50. Spread is low on the radar lines (every realization honours them exactly) and grows away from them. |
+| [realizations/realizations_patch61.png](realizations/realizations_patch61.png) | Same layout for test patch #61, the sample patch with the most hidden radar (179 points). Here the whole northern half was hidden, so both methods spread widely there. |
+
+## animations/
+
+| File | What it shows |
+|---|---|
+| [animations/realizations_sgs.gif](animations/realizations_sgs.gif), [animations/realizations_diffusion.gif](animations/realizations_diffusion.gif) | The realizations of one test patch (the one with the most hidden radar in the test split) cycling, one per frame: what stays fixed is constrained by data, what changes is uncertain. |
+| [animations/video_3d_patch152.gif](animations/video_3d_patch152.gif) | Video of the same test patch from test box B, southern Palmer Land (test split, patch 152, centred at x = -1618 km, y = 319 km in EPSG:3031), 16 × 16 km, vertical exaggeration ×2: SGS (left) and diffusion (right) cycle through 24 realizations each while the camera orbits; colour = bed elevation (m), white dots = radar both methods saw, red dots = hidden radar used only for scoring (GIF version). |
+
+## Poster figures
+
+| File | What it shows |
+|---|---|
+| [01_method_diagram.png](01_method_diagram.png) | Method: the BedMachine v3 ice surface and Bedmap3 radar are cut into 16 × 16 km patches; SGS simulates bed realizations that are both the baseline and the training targets for a conditional diffusion model, and both methods are scored on radar hidden from them in test box B (southern Palmer Land, test split). |
+| [02_study_area_map.png](02_study_area_map.png) | Study area on the Antarctic Peninsula: the training windows, the validation box around Meridian Glacier (val split, used for tuning) and test box B in southern Palmer Land (test split, never seen in training), where every reported score comes from. |
+| [03_patch_comparison_test.png](03_patch_comparison_test.png) | One 16 × 16 km test patch from test box B, southern Palmer Land (test split, patch 152, centred at x = -1618 km, y = 319 km in EPSG:3031): rows are SGS and diffusion; columns show the radar points on the grey ice surface (white dots = radar both methods saw, red dots = hidden radar used only for scoring), two realizations, the ensemble mean and the ensemble spread (std) of 50 realizations, with all bed panels on one shared colour scale (bed elevation, m). |
+| [04_block3d_test.png](04_block3d_test.png) | The same test patch from test box B, southern Palmer Land (test split, patch 152, centred at x = -1618 km, y = 319 km in EPSG:3031) in 3D (16 × 16 km, vertical exaggeration ×2): one SGS and one diffusion realization of the bed (colour = bed elevation, m) under translucent blue ice, with white dots = radar both methods saw, red dots = hidden radar used only for scoring. |
+| [06_quality_vs_time.png](06_quality_vs_time.png) | Quality vs computer time in test box B, southern Palmer Land (test split, 159 patches): error at the hidden radar (CRPS, m, lower is better; whiskers = 95% CI over patches) against seconds per bed map for diffusion (blue, one dot per number of sampling steps; hollow = 1000 steps, timed only, quality estimated from the val curve) and SGS (orange), with the shaded band = within 10% of SGS; diffusion at 100 steps is 4.4× faster than gstatsim (the Lab 3 tool) but 10× slower than the fast SGS engine. |
+| [07_closeness_test.png](07_closeness_test.png) | Pre-registered closeness test in test box B, southern Palmer Land (test split, 159 patches): dot = diffusion minus SGS on the same patches, bar = 95% CI; green = close (the CI ends inside the band: within 10% of SGS for the errors, within 0.05 of SGS's distance from ideal calibration), red = not close; close on 4 of 5 metrics (not close: MAE). |
+| [08_profile_test.png](08_profile_test.png) | The bed along one straight radar flight line in test box B, southern Palmer Land (test split, patch 152, centred at x = -1618 km, y = 319 km in EPSG:3031): the line (20 km) starts in radar both methods saw (white dots) and runs 9.6 km into the hidden half, where the measured bed (black line, 24 hidden radar pixels) was seen by neither method; shaded bands = the 5-95% range of 50 realizations, solid lines = their average (SGS orange, diffusion blue); the inset shows the line (yellow) on the patch. Chosen as the longest straight run of hidden radar in this patch whose flight line continues into radar the methods saw. |
+| [09_pred_vs_obs_test.png](09_pred_vs_obs_test.png) | Predicted vs measured bed at every hidden radar point in test box B, southern Palmer Land (test split, 159 patches, 9,802 points): the average of 50 realizations against the radar neither method saw, dashed = 1:1 line; RMSE over all points SGS 364 m, diffusion 372 m. |
+| [10_variogram_test.png](10_variogram_test.png) | Spatial structure at the hidden radar in test box B, southern Palmer Land (test split): semivariance (half the mean squared difference in bed elevation between two points) against the distance between them, pairs taken within each patch, for the measured hidden radar (black) and for SGS (orange) and diffusion (blue) at the same points (lines = average of 20 realizations, bands = 5-95% range across realizations). |
+| [11_sgs_training_data.png](11_sgs_training_data.png) | Training data for the diffusion model: one 16 × 16 km training patch (train split, patch 1948, centred at x = -1642 km, y = 727 km in EPSG:3031) with its ice surface and all its radar (white dots), and four of its 20 SGS realizations on one colour scale (bed elevation, m): all honour the radar exactly and differ between the lines; the model was trained on the first 10 realizations of each of the 2,647 training patches, given the surface and the radar. |
+| [12_diffusion_denoising_strip.png](12_diffusion_denoising_strip.png) | How diffusion makes one bed map: realization 1 of test box B patch 152 (the patch in figures 03-05). It starts from random noise around the surface-based trend and removes a little noise at each of 100 steps, guided by the ice surface and the visible radar; top row = the noisy map after 10, 25, 50, 75 and 100 steps, bottom row = the model's guess of the finished map at that step; the last column is the saved realization (white dots = radar it saw), on one colour scale (bed elevation, m). |
+| [13_metrics_ci_test.png](13_metrics_ci_test.png) | Scores on the hidden radar in test box B (RMSE, MAE, CRPS, 5-95% coverage, spread/skill) for SGS and diffusion with 95% bootstrap confidence intervals over patches, tagged close / not close by the pre-registered test. |
+| [14_error_by_distance_test.png](14_error_by_distance_test.png) | The same scores split by distance from each hidden radar point to the nearest radar the methods saw (0-4, 4-8, 8-16 km): errors grow with distance for both methods (RMSE of the mean about 250-270 m within 4 km, 480-510 m at 8-16 km). |
+| [gator_glaciology_logo.png](gator_glaciology_logo.png) | Gator Glaciology Lab logo (University of Florida). |

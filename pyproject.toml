@@ -1,0 +1,14 @@
+# Makes `src/bedml` installable, so every notebook and script can do `import bedml`.
+# Install once, from the project folder:   pip install -e .
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bedml"
+version = "0.1.0"
+description = "Conditional diffusion vs. SGS for Antarctic Peninsula subglacial topography"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
